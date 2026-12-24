@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The number of reachable chip configurations is eventually a quasipolynomial"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  Put c chips on one vertex of a finite connected graph with n vertices. Schneider conjectured in 2011 that for
+  large c the number of configurations that can be reached by chip-firing is a quasipolynomial in c of degree
+  n-1. This repository has a paper that proves the conjecture, with the leading coefficient and with the exact
+  threshold for paths on which the chips start next to an end, two programs that check it on small graphs, and
+  the quasipolynomials that a computer finds for small graphs. Not peer reviewed. The programs are under the MIT
+  License. The paper, the data and the text are under the Creative Commons Attribution 4.0 International License
+  (CC BY 4.0).
+keywords:
+  - chip-firing
+  - reachable configurations
+  - quasipolynomial
+  - Presburger arithmetic
+  - semilinear set

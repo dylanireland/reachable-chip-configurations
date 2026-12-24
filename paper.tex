@@ -1,0 +1,457 @@
+% The number of reachable chip configurations is eventually a quasipolynomial. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The number of reachable chip configurations is eventually a quasipolynomial}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\numberwithin{equation}{section}
+
+\newcommand{\NN}{\mathbb N}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Reachable chip configurations]{The number of reachable chip configurations is eventually a quasipolynomial}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C57, 05A15, 52C07, 68Q85}
+\keywords{chip-firing, reachable configurations, quasipolynomial, Presburger arithmetic, semilinear set}
+
+\begin{document}
+
+\begin{abstract}
+Put $c$ chips on one vertex of a finite connected graph $G$ with $n$ vertices. A vertex that has at least as many
+chips as its degree may fire, that is, send one chip along each of its edges. Let $R(c)$ be the number of
+configurations that can be reached in this way. Schneider conjectured in 2011 that for large $c$ the number $R(c)$ is
+given by a quasipolynomial in $c$ of degree $n-1$. We prove this, also for graphs with parallel edges. The leading
+coefficient is $1/((n-1)!\,\kappa(G))$, where $\kappa(G)$ is the number of spanning trees, and for simple graphs the
+second coefficient is constant too. The proof is short: a certificate of Hujter, Kiss and T\'othm\'er\'esz for
+unreachable configurations turns reachability into a formula of Presburger arithmetic, and sets defined by such
+formulas have simple counting series. The main step, that the reachable configurations form a semilinear set, also
+follows from older theorems of M\"uller and Mayr on persistent vector replacement systems. For paths on which the
+chips start next to an end we find the exact point from which on $R(c)$ is given by the quasipolynomial. It is
+quadratic in $n$, much larger than suggested in 2011.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The game}
+
+Let $G$ be a finite connected graph with vertex set $V$. Parallel edges are allowed, loops are not. We write $n$ for the
+number of vertices, $E$ for the number of edges, $a(v,w)$ for the number of edges between $v$ and $w$, and
+$d(v)=\sum_wa(v,w)$ for the degree of $v$. A \emph{configuration} is a vector $s\in\NN^V$, where $\NN=\{0,1,2,\dots\}$. We
+think of $s(v)$ chips on the vertex $v$. A vertex $v$ with $s(v)\ge d(v)$ may \emph{fire}: it sends one chip along each of
+its edges. So $v$ loses $d(v)$ chips, and every other vertex $w$ gets $a(v,w)$ chips. A configuration $t$ is
+\emph{reachable} from $s$ if a finite sequence of such moves, possibly the empty one, leads from $s$ to $t$.
+
+We fix a vertex $r$ and write $e_v$ for the configuration with a single chip, on the vertex $v$. Let $R(c)$ be the number
+of configurations that are reachable from $ce_r$, that is, from $c$ chips on $r$. It is finite, because firing does not
+change the number of chips.
+
+For example, let $G$ be the triangle, and let $r$ be its first vertex. From $(4,0,0)$ one gets to $(2,1,1)$, then to
+$(0,2,2)$, then to $(1,0,3)$ or $(1,3,0)$, and from both of these back to $(2,1,1)$. There are no other moves, so $R(4)=5$.
+For $c=0,1,\dots,9$ the numbers $R(c)$ are $1,1,2,2,5,7,8,12,15,17$, see sequence A188623 in \cite{OEIS}. Schneider
+\cite[Theorem 3.3]{Sch} proved that for all $c\ge1$, but not for $c=0$,
+\begin{equation}\label{eq:triangle}
+  R(c)=\tfrac16(c^2+3c-6)\ \text{ if $3$ divides $c$},\qquad R(c)=\tfrac16(c^2+3c+2)\ \text{ otherwise}.
+\end{equation}
+
+A function $q:\ZZ\to\ZZ$ is a \emph{quasipolynomial} if there is an integer $p\ge1$ such that $q$ is given by a polynomial
+with rational coefficients on every residue class modulo $p$. Then $q(c)=q_k(c)c^k+\dots+q_1(c)c+q_0(c)$, where the
+coefficients $q_i$ are functions of $c$ with period $p$. The degree of $q$ is the largest $i$ for which $q_i$ is not zero
+everywhere, and the period of $q$ is the smallest possible $p$.
+
+\begin{conjecture}[Schneider {\cite[Conjecture 7.1]{Sch}}]\label{conj}
+If $G$ is simple, then there is a quasipolynomial $q$ of degree $n-1$ such that $R(c)=q(c)$ for all sufficiently large
+$c$.
+\end{conjecture}
+
+\subsection{The result}
+
+Let $\kappa(G)$ be the number of spanning trees of $G$.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite connected graph with $n$ vertices, in which parallel edges are allowed, and let $r$ be a vertex of
+$G$. Then there are a quasipolynomial $q$ of degree $n-1$ and a number $c_0$ such that $R(c)=q(c)$ for all integers
+$c\ge c_0$. The coefficient of $c^{n-1}$ in $q$ is the constant $1/((n-1)!\,\kappa(G))$.
+\end{theorem}
+
+In particular, Conjecture~\ref{conj} is true. If $G$ is simple and $n\ge3$, then the coefficient of $c^{n-2}$ is constant as
+well, see Section~\ref{sec:leading}. In \cite[Section 8]{Sch} it is suggested that $c_0=2E-n$ should be large enough. This is
+not so: for the path with $n\ge4$ vertices and $r$ next to an end the smallest possible $c_0$ is $(n-1)(n-2)/2$, while
+$2E-n=n-2$ (Proposition~\ref{prop:path}).
+
+\subsection{What was known, and what is new}
+
+Schneider proved the conjecture for the triangle and tested it by computer for a few other graphs. The paper \cite{Sch} also
+shows for every simple graph that $R(c)$ is asymptotically equal to $c^{n-1}/((n-1)!\,\kappa(G))$ \cite[Theorem 6.1]{Sch},
+and that one gets a quasipolynomial if numbers of chips may be negative on the way \cite[Theorem 4.1]{Sch}. What was missing
+is the existence of $q$.
+
+This step is not new as a method. Let us add one more move to the game, which is always possible and puts an additional chip
+on $r$. This gives a vector replacement system, or in other words a Petri net with weighted arcs, see also \cite[Section 1]{HKT}.
+It is \emph{persistent}: a possible move stays possible when a different move is made first, because only the firing of $v$ takes
+chips away from $v$. M\"uller \cite{Mue} and Mayr \cite{Mayr} proved that the set of all states that a persistent system can reach
+is semilinear, that is, a finite union of sets of the form \eqref{eq:linear} below. Landweber and Robertson \cite{LR} had proved
+this before for nets in which a move takes at most one token from every place. Since more chips never prevent a move, all chips
+can be added at the beginning. So the states that can be reached from the empty configuration are the configurations $t$ that are
+reachable from $ce_r$, where $c$ is the number of chips of $t$. Counting this semilinear set by the number of chips gives a
+quasipolynomial for large $c$, as in Section~\ref{sec:series}. We have not found this consequence in the literature on
+chip-firing.
+
+The proof given here is short and direct, and it does not use the theory of these systems. A certificate of Hujter, Kiss and
+T\'othm\'er\'esz \cite{HKT} for unreachable configurations turns reachability into an explicit formula of Presburger
+arithmetic. The certificate also gives us the leading coefficients and the result about paths.
+
+\section{Configurations that cannot be reached}\label{sec:cert}
+
+For $x\in\ZZ^V$ let $Lx$ be the vector with the entries $(Lx)(v)=d(v)x(v)-\sum_wa(v,w)x(w)$. If every vertex $v$ fires $x(v)$
+times, then $s$ becomes $s-Lx$. Since $G$ is connected, $Lx=0$ if and only if $x$ is constant. We write $y\le x$ if
+$y(v)\le x(v)$ for all $v$. A vector $x\in\NN^V$ is called \emph{legal} from a configuration $s$ if there is a sequence of
+moves, starting from $s$, in which every vertex $v$ fires exactly $x(v)$ times.
+
+\begin{lemma}[Hujter, Kiss and T\'othm\'er\'esz]\label{lem:cert}
+Let $s$ be a configuration and $x\in\NN^V$. Then $x$ is legal from $s$ if and only if for every $y\in\NN^V$ with $y\le x$ and
+$y\ne x$ there is a vertex $v$ with $y(v)<x(v)$ and $(s-Ly)(v)\ge d(v)$.
+\end{lemma}
+
+This is the certificate in the proof of \cite[Theorem 12]{HKT}, which is about directed graphs. The argument goes back to
+Bj\"orner and Lov\'asz \cite[Lemma 1.4]{BL}, see also \cite[Theorem 7.2]{Sch}. We repeat the proof.
+
+\begin{proof}
+Suppose that the condition holds. We start with $y=0$. As long as $y\ne x$, there is a $v$ with $y(v)<x(v)$ that may fire in the
+present configuration $s-Ly$. We let it fire and replace $y$ by $y+e_v\le x$. After finitely many moves $y=x$. So $x$ is legal.
+
+Now let $x$ be legal, and let $v_1,\dots,v_m$ be the vertices that fire, in this order. Let $y\le x$ and $y\ne x$. Since every
+vertex $v$ occurs $x(v)$ times in the sequence, there is a smallest $i$ such that $v_i$ occurs more than $y(v_i)$ times among
+$v_1,\dots,v_i$. Let $v=v_i$, and let $z(w)$ be the number of times that a vertex $w$ occurs among $v_1,\dots,v_{i-1}$. By the
+choice of $i$ we have $z\le y$ and $z(v)=y(v)$. Moreover $y(v)<x(v)$, because $v$ occurs at least $y(v)+1$ times. Since $v$ can
+fire after the first $i-1$ moves, $(s-Lz)(v)\ge d(v)$. The vector $u=y-z$ has no negative entries, and $u(v)=0$. So
+$(Lu)(v)=-\sum_wa(v,w)u(w)\le0$, and $(s-Ly)(v)=(s-Lz)(v)-(Lu)(v)\ge d(v)$.
+\end{proof}
+
+A configuration $t$ is called \emph{debt-reachable} from $s$ if $t=s-Lx$ for some $x\in\ZZ^V$. Since we can add a constant to
+all entries of $x$, there is exactly one such $x$ whose smallest entry is $0$, the \emph{reduced firing vector}. Every
+reachable configuration is debt-reachable.
+
+\begin{lemma}\label{lem:obstruction}
+Let $t$ be debt-reachable from $s$, with the reduced firing vector $x$.
+\begin{enumerate}
+\item[(a)] The configuration $t$ is not reachable from $s$ if and only if there is a vector $z\in\NN^V$ with $z\ne0$, $z\le x$
+and
+\begin{equation}\label{eq:obstruction}
+  t(v)+(Lz)(v)\le d(v)-1\qquad\text{for all $v$ with $z(v)>0$.}
+\end{equation}
+\item[(b)] If $t$ is not reachable from $s$, then there is a set $S\subset V$ with $2\le|S|\le n-1$ that induces a connected
+subgraph of $G$ and contains at most $2e(S)-|S|$ chips of $t$, and $x(v)\ge1$ for all $v\in S$. Here $e(S)$ is the number of
+edges with both ends in $S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $y=x-z$, then $s-Ly=t+Lz$. So Lemma~\ref{lem:cert} says that $x$ is legal if and only if there is no such $z$. If $x$
+is legal, then $t$ is reachable. Conversely, let $t$ be reachable. Then $t=s-Lx'$ for a legal vector $x'$, and $x'\ge x$
+because $x'-x$ is constant and $x$ has an entry $0$. If there were a $z$ as in (a), then $z\le x'$, and in the same way $x'$
+would not be legal.
+
+(b) Let $z$ be as in (a), and let $S$ be the vertex set of a connected component of the subgraph that is induced by the vertices
+$v$ with $z(v)>0$. Then $x(v)\ge z(v)\ge1$ for $v\in S$, and $S\ne V$ because $x$ has an entry $0$. We add up the numbers
+$(Lz)(v)$ for $v\in S$. An edge with both ends in $S$ contributes $0$ to the sum. An edge from $v\in S$ to a vertex $w\notin S$
+contributes $z(v)-z(w)=z(v)\ge1$, and there are $\sum_{v\in S}d(v)-2e(S)$ such edges. So \eqref{eq:obstruction} gives
+\[
+  \sum_{v\in S}t(v)\le\sum_{v\in S}(d(v)-1)-\Bigl(\sum_{v\in S}d(v)-2e(S)\Bigr)=2e(S)-|S|.
+\]
+If $S$ had only one element, the right side would be $-1$. So $|S|\ge2$.
+\end{proof}
+
+If $t(v)\ge d(v)$ for all $v$, then there is no such set $S$, because every nonempty set $S$ contains at least
+$\sum_{v\in S}d(v)\ge2e(S)$ chips. So in this case $t$ is reachable from $s$. This is a lemma of Schneider
+\cite[Lemma 6.2]{Sch}, and also a special case of \cite[Theorem 14]{HKT}. For trees the bound $2e(S)-|S|=|S|-2$ in (b) also
+follows from \cite[Theorem 14]{HKT} and a theorem of Lyons and Olsen \cite[Theorem 4.1]{LO}.
+
+\section{Proof of the theorem}
+
+\subsection{Reachability as a formula}\label{sec:formula}
+
+Let $A$ be the set of all pairs $(c,t)\in\NN\times\NN^V$ such that $t$ is reachable from $ce_r$. By Lemma~\ref{lem:cert} a pair
+$(c,t)$ belongs to $A$ if and only if there is an $x\in\NN^V$ with $t=ce_r-Lx$ such that for every $y\in\NN^V$ with $y\le x$ and
+$y\ne x$ there is a $v\in V$ with $y(v)<x(v)$ and $(ce_r-Ly)(v)\ge d(v)$. The graph is fixed. So if we write out the conditions
+for all vertices, this is a formula with finitely many variables for natural numbers, namely $c$ and the entries of $t$, $x$ and
+$y$. It consists of linear equations and inequalities with integer coefficients, which are combined by \emph{and}, \emph{or},
+\emph{not} and by quantifiers over the entries of $x$ and $y$. These are the formulas of \emph{Presburger arithmetic}. Ginsburg
+and Spanier \cite[Theorem 1.3]{GS} proved that they define exactly the \emph{semilinear} sets, that is, the finite unions of sets
+of the form
+\begin{equation}\label{eq:linear}
+  b_0+\NN b_1+\dots+\NN b_k=\{b_0+j_1b_1+\dots+j_kb_k:j_1,\dots,j_k\in\NN\},
+\end{equation}
+where $k\ge0$ and the entries of the vectors $b_0,\dots,b_k$ are natural numbers. So $A$ is semilinear. By a theorem of
+Eilenberg and Sch\"utzenberger \cite{ES} and of Ito \cite[Theorem 2]{Ito} every semilinear set is a union of finitely many
+\emph{disjoint} sets \eqref{eq:linear} in which $b_1,\dots,b_k$ are linearly independent. We fix such a representation of $A$.
+Then every element of $A$ lies in exactly one of these sets, and there it belongs to exactly one choice of $j_1,\dots,j_k$. For
+example, if $G$ has two vertices $r$ and $w$ that are joined by $m$ edges, then $A=\NN(1,e_r)+\NN(m,me_w)$.
+
+\subsection{The counting series}\label{sec:series}
+
+Let $|t|=\sum_vt(v)$ be the number of chips of a configuration $t$. Since firing does not change it, $|t|=c$ for all
+$(c,t)\in A$. Take one of the sets \eqref{eq:linear} in the representation of $A$ and write $b_i=(g_i,u_i)$ with $g_i\in\NN$
+and $u_i\in\NN^V$. For $1\le i\le k$ both $b_0$ and $b_0+b_i$ are in $A$. So $|u_0|=g_0$ and $|u_0+u_i|=g_0+g_i$, and hence
+$|u_i|=g_i$. Since $b_1,\dots,b_k$ are linearly independent, $b_i\ne0$, and so $g_i\ge1$. The number of elements of the set with
+first entry $c$ is the number of solutions of
+$g_0+j_1g_1+\dots+j_kg_k=c$ with $j_1,\dots,j_k\in\NN$. Therefore
+\begin{equation}\label{eq:series}
+  \sum_{c\ge0}R(c)X^c=\sum\frac{X^{g_0}}{(1-X^{g_1})\cdots(1-X^{g_k})}
+\end{equation}
+as formal power series in $X$, where the sum on the right runs over the finitely many sets in the representation of $A$.
+
+Let $p$ be a common multiple of all exponents $g_1,\dots,g_k$ that occur for these sets, and let $K$ be the largest $k$. Each
+of the polynomials $1-X^{g_i}$ divides $1-X^p$. So the right side of \eqref{eq:series} is $F(X)/(1-X^p)^K$ with a polynomial
+$F(X)=\sum_if_iX^i$ with integer coefficients. We have $K\ge1$, because $R(c)\ge1$ for all $c$. The coefficient of $X^{pj}$ in
+$1/(1-X^p)^K$ is $\binom{j+K-1}{K-1}$. Hence for all $c\ge\deg F$
+\begin{equation}\label{eq:quasi}
+  R(c)=\sum_if_i\binom{\frac{c-i}p+K-1}{K-1},
+\end{equation}
+where $i$ runs through the numbers from $0$ to $\deg F$ that are congruent to $c$ modulo $p$. On every residue class modulo $p$
+the right side is a polynomial in $c$ with rational coefficients, and it is an integer for every $c\in\ZZ$. So it defines a
+quasipolynomial $q$, and $R(c)=q(c)$ for all $c\ge\deg F$. A much more general theorem on such counting functions is due to Woods
+\cite[Theorem 1.10]{Woods}.
+
+\subsection{The leading coefficients}\label{sec:leading}
+
+The degree and the leading coefficient have a geometric reason. The configurations with $c$ chips are the integer points of a
+simplex. For large $c$ they fall into $\kappa(G)$ classes of configurations that are debt-reachable from each other, and every
+class belongs to a translate of the same lattice. So a large simplex contains about the same number of points of each class. By
+Lemma~\ref{lem:obstruction}(b) an unreachable configuration in the class of $ce_r$ has few chips on some set $S$, and so it lies
+close to the boundary of the simplex.
+
+\begin{proposition}\label{prop:leading}
+For $c\to\infty$ we have $R(c)=\frac1{\kappa(G)}\binom{c+n-1}{n-1}+O(c^{n-2})$. If $G$ is simple and $n\ge3$, then the error term is
+even $O(c^{n-3})$.
+\end{proposition}
+
+\begin{proof}
+For $n=1$ both sides are $1$. Let $n\ge2$, and let $D(c)$ be the number of configurations that are debt-reachable from $ce_r$.
+By Lemma~\ref{lem:obstruction}(b) each of them that is not reachable has two vertices with fewer than $2E$ chips. For $n=2$
+there are none, because there is no set $S$. For $n\ge3$ there are at most $\binom n2(2E)^2(c+1)^{n-3}$ configurations with $c$
+chips and this property. So it is enough to prove both statements for $D(c)$ in place of $R(c)$.
+
+Let $M$ be the group of all $x\in\ZZ^V$ with $\sum_vx(v)=0$, and let $\Lambda\subset M$ be the group of all vectors $Lx$ with
+$x\in\ZZ^V$. By the matrix tree theorem $M/\Lambda$, the \emph{critical group} of $G$, has $\kappa(G)$ elements, see the proof of
+\cite[Theorem 4.3]{Sch}. Hence there are exactly $\kappa(G)$ homomorphisms $\chi$ from $\ZZ^V$ to the multiplicative group of the
+complex numbers with $\chi(e_r)=1$ and $\chi(x)=1$ for all $x\in\Lambda$. If
+$|t|=c$, then $\sum_\chi\chi(t)$ is $\kappa(G)$ for $t\in ce_r+\Lambda$ and $0$ otherwise. Therefore
+\begin{equation}\label{eq:chi}
+  \sum_{c\ge0}D(c)X^c=\frac1{\kappa(G)}\sum_\chi\sum_{t\in\NN^V}\chi(t)X^{|t|}
+  =\frac1{\kappa(G)}\sum_\chi\prod_{v\in V}\frac1{1-\chi(e_v)X}.
+\end{equation}
+The numbers $\chi(e_v)$ are roots of unity. If $\chi$ is trivial, the coefficient of $X^c$ in the product is
+$\binom{c+n-1}{n-1}$. In general it is $O(c^{k-1})$ if no number occurs more than $k$ times among the $n$ numbers $\chi(e_v)$. If
+they are all equal, they are equal to $\chi(e_r)=1$, and $\chi$ is trivial. So for all other $\chi$ we can take $k=n-1$. This
+proves the first statement.
+
+Now let $G$ be simple and $n\ge3$. Suppose that $\chi(e_v)$ is the same number $\omega$ for all vertices $v$ except possibly one
+vertex $w$. Let $v$ be a neighbor of $w$. One edge joins $v$ to $w$, and $d(v)-1$ edges join $v$ to other vertices. So
+$1=\chi(Le_v)=\omega^{d(v)}/(\omega^{d(v)-1}\chi(e_w))$. Hence $\chi(e_w)=\omega$, and $\chi$ is trivial. So for all other $\chi$
+we can take $k=n-2$. This proves the second statement.
+\end{proof}
+
+By the proposition $R(c)/c^{n-1}$ converges to $1/((n-1)!\,\kappa(G))$, which is \cite[Theorem 6.1]{Sch} for simple graphs. On
+every residue class modulo $p$ the function $q$ is a polynomial in $c$ with this property. So this polynomial has the degree
+$n-1$ and the leading coefficient $1/((n-1)!\,\kappa(G))$. This completes the proof of Theorem~\ref{thm:main}.
+
+If $G$ is simple and $n\ge3$, we see in the same way that the coefficient of $c^{n-2}$ in $q$ is the constant
+$(1+2+\dots+(n-1))/((n-1)!\,\kappa(G))=n/(2\,(n-2)!\,\kappa(G))$. With parallel edges it need not be constant. For two vertices
+that are joined by $m$ edges $R(c)=\lfloor c/m\rfloor+1$.
+
+The proof of Theorem~\ref{thm:main} is constructive. Since Presburger arithmetic is decidable \cite[Theorem 1.2]{GS}, a
+representation of $A$ as above can be found by a search, and it gives $q$ and a possible $c_0$. Sections~\ref{sec:formula}
+and~\ref{sec:series} use only Lemma~\ref{lem:cert} and the fact that firing does not change the number of chips. Both hold for
+directed graphs, where $v$ may fire if it has at least as many chips as outgoing edges and then sends one chip along each of
+these. So there $R(c)$ is a quasipolynomial for large $c$ as well, but its degree can be smaller than $n-1$.
+
+\section{The threshold for paths}\label{sec:path}
+
+\begin{proposition}\label{prop:path}
+Let $G$ be the path with the vertices $1,2,\dots,n$ in this order, where $n\ge4$, and let $r=2$. Then $R(c)=q(c)$ for all
+$c\ge(n-1)(n-2)/2$, but not for $c=(n-1)(n-2)/2-1$.
+\end{proposition}
+
+\begin{proof}
+Since $\kappa(G)=1$, all configurations $t=(t_1,\dots,t_n)$ with $c$ chips are debt-reachable from $ce_2$. Let
+$B=\sum_{k=3}^n(k-2)t_k$ and $m=\max(t_1,B)$. The reduced firing vector $x$ is given by
+\begin{equation}\label{eq:pathvector}
+  x(1)=m-t_1,\qquad x(j)=m-B+\sum_{k>j}(k-j)t_k\quad(2\le j\le n).
+\end{equation}
+We call $\{i,i+1,\dots,j\}$ with $i<j$ a \emph{gap} of $t$ if $t_i=t_j=0$ and $t_k=1$ for $i<k<j$. We claim that $t$ is not
+reachable if and only if it has a gap $\{i,\dots,j\}$ with $t_1>B$ or with a chip beyond it, that is, with $t_k>0$ for some $k>j$.
+
+First let $t$ be not reachable. The set $S$ in Lemma~\ref{lem:obstruction}(b) is an interval with at most $|S|-2$ chips. It
+contains a gap $\{i,\dots,j\}$, because otherwise there would be a vertex with two or more chips between any two successive empty
+vertices of $S$, and $S$ would contain at least $|S|-1$ chips. Since $x(j)\ge1$, \eqref{eq:pathvector} gives $t_1>B$ or a chip
+beyond the gap. Conversely, let $\{i,\dots,j\}$ be a gap as in the claim. Then $x(2)\ge\dots\ge x(j)\ge1$ by
+\eqref{eq:pathvector}. If $i=1$, then $t_1=0$, so there is a chip beyond the gap, and $x(1)=m=B\ge1$. So the vector $z$ with the
+entries $1$ on the gap and $0$ elsewhere satisfies $z\le x$. It satisfies \eqref{eq:obstruction}, because $(Lz)(k)=0$ for
+$i<k<j$ and $(Lz)(k)=d(k)-1$ for $k=i$ and $k=j$. This proves the claim.
+
+Let $U_1$ be the set of all $t$ that have a gap with a chip beyond it, and let $U_2$ be the set of all other configurations that
+are not reachable. Then
+\begin{equation}\label{eq:pathseries}
+  \sum_{c\ge0}R(c)X^c=\frac1{(1-X)^n}-\sum_{t\in U_1}X^{|t|}-\sum_{t\in U_2}X^{|t|}.
+\end{equation}
+Let $h=(n-1)(n-2)/2-1$. We show that this is a rational function of degree $h$, where the degree means the degree of the numerator
+minus the degree of the denominator. Then it is a polynomial of degree $h$ plus a rational function of negative degree whose poles
+are roots of unity. The coefficients of the latter are given by a quasipolynomial for all $c\ge0$. So $R(c)=q(c)$ for all $c>h$,
+and $R(h)\ne q(h)$.
+
+We say that a number has the type $0$, $1$ or $2$ if it is $0$, $1$ or at least $2$. For $t\in U_1$ let $l$ be the largest index
+with $t_l>0$. Then $t$ has a gap in $\{1,\dots,l-1\}$, and this depends only on the types of $t_1,\dots,t_{l-1}$. We sort the
+$t\in U_1$ by $l$ and by these types. If $\alpha$ of the types are $1$ and $\beta$ are $2$, this part of $U_1$ has the series
+$X^{1+\alpha+2\beta}/(1-X)^{1+\beta}$. Its degree is $\alpha+\beta\le l-3\le n-3$, because a gap has two empty vertices.
+
+For $t\in U_2$ we have $t_1>B$. So $t_1\ge1$, a gap of $t$ begins at some $i\ge2$, and $t_n=0$ because no chip lies beyond this
+gap. Moreover $|t|=(t_1-B)+\sum_{k=2}^n(k-1)t_k$. We sort the $t\in U_2$ by the types of $t_2,\dots,t_n$. One part has the series
+\[
+  \frac X{1-X}\prod_kX^{k-1}\prod_l\frac{X^{2(l-1)}}{1-X^{l-1}},
+\]
+where $k$ and $l$ run through the indices in $\{2,\dots,n\}$ with type $1$ and with type $2$. Its degree is the sum of $k-1$ over
+all $k\ge2$ with $t_k\ne0$. Since $t_i=t_n=0$, it is at most $(1+2+\dots+(n-2))-1=h$. It is $h$ only if $t_2$ and $t_n$ are the only
+zeros among $t_2,\dots,t_n$, and then $t_3=\dots=t_{n-1}=1$, because $\{2,\dots,n\}$ has to be a gap. We have $h>n-3$ because
+$n\ge4$. So exactly one of the series of the parts has the degree $h$. The others and $1/(1-X)^n$ have a smaller degree. Hence
+\eqref{eq:pathseries} has the degree $h$.
+\end{proof}
+
+For $n=4$ the claim in the proof gives $R(c)=\binom{c+3}3-3c-2$ for $c\ge3$, but $R(2)=3$, while the formula gives $2$.
+
+\section{Small graphs}\label{sec:small}
+
+From now on let $c_0$ be the smallest number such that $R(c)=q(c)$ for all $c\ge c_0$, and let $p$ be the period of $q$.
+Table~\ref{tab:small} shows what a computer search gives for all connected simple graphs with three or four vertices. All numbers
+$R(c)$ with $c\le240$ were found by carrying out all moves. They agree with $q(c)$ from $c_0$ on, but not for $c_0-1$. The result
+is proved for the triangle, see \eqref{eq:triangle}, and for the path with four vertices and an inner vertex. Apart from this, the
+entries for $q$, $c_0$ and $p$ are computed and not proved.
+
+\begin{table}[ht]
+\caption{The quasipolynomials for all connected simple graphs with three or four vertices. A list
+$[\alpha_0,\dots,\alpha_{k-1}]$ stands for the number $\alpha_i$ with $i\equiv c$ modulo $k$. The paw is a triangle with a pendant
+edge, and the diamond is $K_4$ without an edge.}\label{tab:small}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccl}
+\toprule
+$G$ & $r$ & $\kappa(G)$ & $2E-n$ & $c_0$ & $p$ & $(n-1)!\,\kappa(G)\,q(c)$ \\
+\midrule
+path & end & 1 & 1 & 1 & 1 & $c^2+3c$ \\
+path & middle & 1 & 1 & 1 & 1 & $c^2+3c-2$ \\
+triangle & any & 3 & 3 & 1 & 3 & $c^2+3c+[-6,2,2]$ \\
+\midrule
+star & leaf & 1 & 2 & 2 & 1 & $c^3+6c^2-7c$ \\
+star & center & 1 & 2 & 2 & 1 & $c^3+6c^2-7c-12$ \\
+path & end & 1 & 2 & 2 & 1 & $c^3+6c^2-c$ \\
+path & inner & 1 & 2 & 3 & 1 & $c^3+6c^2-7c-6$ \\
+paw & degree 1 & 3 & 4 & 2 & 3 & $c^3+6c^2-3c+[36,-4,28]$ \\
+paw & degree 2 & 3 & 4 & 4 & 3 & $c^3+6c^2-[21,9,9]c+[0,2,-14]$ \\
+paw & degree 3 & 3 & 4 & 5 & 3 & $c^3+6c^2-21c-[0,40,8]$ \\
+cycle & any & 4 & 4 & 3 & 4 & $c^3+6c^2-[10,13]c+[48,6,-12,6]$ \\
+diamond & degree 2 & 8 & 6 & 4 & 8 & $c^3+6c^2-[28,31]c+[96,24,-24,60,96,24,120,60]$ \\
+diamond & degree 3 & 8 & 6 & 5 & 8 & $c^3+6c^2-[28,13,16,13]c+[48,6,48,-42,-48,-114,48,78]$ \\
+$K_4$ & any & 16 & 8 & 5 & 4 & $c^3+6c^2-[88,43,52,43]c+[96,132,168,-48]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ancillary file \file{quasipolynomials.json} contains the same data for all $74$ pairs $(G,r)$ where $G$ is a connected simple
+graph with $n\le5$, and for all $68$ pairs where $G$ is a tree with six or seven vertices. For these trees we used
+Lemma~\ref{lem:obstruction} instead of a search. All $c$ up to $56$ at least were treated, and at least $15$ more values of $R(c)$
+were known than are needed to find $q$. In $22$ of the $74$ cases with $n\le5$ we have $c_0>2E-n$.
+
+Two ancillary Python programs without common code check these data and statements of this paper in small cases. The program
+\file{verify.py} carries out all moves. The program \file{second\_check.py} decides with the algorithm of \cite[Theorem 11]{HKT} for
+every configuration whether its reduced firing vector is legal. The proofs do not use the programs.
+
+\section{Open questions}\label{sec:open}
+
+How large can $c_0$ be, in terms of $n$ and $E$? By Proposition~\ref{prop:path} there is no bound that is linear in $n$ and $E$.
+
+What can be said about the period? By \eqref{eq:chi} the number of debt-reachable configurations is a quasipolynomial in $c$ whose
+period divides the exponent of the critical group, see also \cite[Theorem 4.1]{Sch}. The period of $q$ can be larger. In
+\cite{Sch} this was noticed for the cycle with five vertices, where it seems to be $10$. The critical group of a tree is trivial,
+but for the paths in Proposition~\ref{prop:path} with $n=4,5,6,7$ we find the periods $1,2,6,12$. (By the proof they divide the least
+common multiple of $1,2,\dots,n-3$.) In all cases in our file the period of $q$ is a multiple of the exponent of the critical group.
+Is this always so?
+
+What do the coefficients of $c^{n-3}$ and of lower powers count? If $G$ is simple, a set $S$ with two elements in
+Lemma~\ref{lem:obstruction}(b) consists of two neighbors without chips. So the coefficient of $c^{n-3}$ should depend on the edges of
+$G$. The two paths with four vertices in Table~\ref{tab:small} show that it also depends on $r$.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{BL}
+A. Bj\"orner and L. Lov\'asz, Chip-firing games on directed graphs, \emph{J. Algebraic Combin.} \textbf{1} (1992),
+305-328. \href{https://doi.org/10.1023/A:1022467132614}{doi:10.1023/A:1022467132614}.
+
+\bibitem{ES}
+S. Eilenberg and M. P. Sch\"utzenberger, Rational sets in commutative monoids, \emph{J. Algebra} \textbf{13} (1969),
+173-191. \href{https://doi.org/10.1016/0021-8693(69)90070-2}{doi:10.1016/0021-8693(69)90070-2}.
+
+\bibitem{GS}
+S. Ginsburg and E. H. Spanier, Semigroups, Presburger formulas, and languages, \emph{Pacific J. Math.} \textbf{16} (1966),
+285-296. \href{https://doi.org/10.2140/pjm.1966.16.285}{doi:10.2140/pjm.1966.16.285}.
+
+\bibitem{HKT}
+B. Hujter, V. Kiss, and L. T\'othm\'er\'esz, On the complexity of the chip-firing reachability problem, \emph{Proc. Amer.
+Math. Soc.} \textbf{145} (2017), 3343-3356. Theorems are numbered as in
+\href{https://arxiv.org/abs/1507.03209v4}{arXiv:1507.03209v4}.
+
+\bibitem{Ito}
+R. Ito, Every semilinear set is a finite union of disjoint linear sets, \emph{J. Comput. System Sci.} \textbf{3} (1969),
+221-231. \href{https://doi.org/10.1016/S0022-0000(69)80014-0}{doi:10.1016/S0022-0000(69)80014-0}.
+
+\bibitem{LR}
+L. H. Landweber and E. L. Robertson, Properties of conflict-free and persistent Petri nets, \emph{J. ACM} \textbf{25}
+(1978), 352-364. \href{https://doi.org/10.1145/322077.322079}{doi:10.1145/322077.322079}.
+
+\bibitem{LO}
+B. Lyons and M. Olsen, Self-reachable chip configurations on trees, preprint, 2024.
+\href{https://arxiv.org/abs/2409.00763}{arXiv:2409.00763}.
+
+\bibitem{Mayr}
+E. W. Mayr, Persistence of vector replacement systems is decidable, \emph{Acta Inform.} \textbf{15} (1981), 309-318.
+\href{https://doi.org/10.1007/BF00289268}{doi:10.1007/BF00289268}.
+
+\bibitem{Mue}
+H. M\"uller, Decidability of reachability in persistent vector replacement systems, in: \emph{Mathematical Foundations of
+Computer Science 1980}, Lecture Notes in Comput. Sci. \textbf{88}, Springer, 1980, 426-438.
+\href{https://doi.org/10.1007/BFb0022522}{doi:10.1007/BFb0022522}.
+
+\bibitem{OEIS}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, \url{https://oeis.org}.
+
+\bibitem{Sch}
+J. Schneider, Enumeration and quasipolynomiality of chip-firing configurations, preprint, 2011.
+\href{https://arxiv.org/abs/1104.0279}{arXiv:1104.0279}.
+
+\bibitem{Woods}
+K. Woods, Presburger arithmetic, rational generating functions, and quasi-polynomials, \emph{J. Symb. Log.} \textbf{80}
+(2015), 433-449. Theorems are numbered as in \href{https://arxiv.org/abs/1211.0020v2}{arXiv:1211.0020v2}.
+
+\end{thebibliography}
+
+\end{document}
