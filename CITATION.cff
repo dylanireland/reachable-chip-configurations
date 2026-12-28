@@ -7,6 +7,7 @@ authors:
     given-names: Dylan
 version: 1.0.0
 date-released: 2026-12-24
+url: "https://hexagonmath.org/2612.10457"
 license: MIT
 abstract: >-
   Put c chips on one vertex of a finite connected graph with n vertices. Schneider conjectured in 2011 that for

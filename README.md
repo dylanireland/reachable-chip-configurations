@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.10457](https://hexagonmath.org/2612.10457).
 
 Put c chips on one point of a network and let them move by a simple rule. How many different positions can
 occur? In 2011 J. Schneider conjectured that for large c the answer is given by a formula of a certain kind [1].
