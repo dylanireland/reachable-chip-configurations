@@ -70,7 +70,7 @@ positions, compares the numbers with the formulas in the file quasipolynomials.j
     python3 second_check.py
 
 This also takes less than a minute. It shares no code with the first program and does not play the game: it finds out for
-every position separately whether it can be reached. Both programs run on GitHub after every change.
+every position separately whether it can be reached.
 
 The formulas in the file were found by a computer from the numbers R(c), for up to 240 chips. Apart from a few cases
 in the paper they are not proved. That there is a formula for every network rests on the proof, which does not use
