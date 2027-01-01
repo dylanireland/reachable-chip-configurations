@@ -179,8 +179,9 @@ If $S$ had only one element, the right side would be $-1$. So $|S|\ge2$.
 \end{proof}
 
 If $t(v)\ge d(v)$ for all $v$, then there is no such set $S$, because every nonempty set $S$ contains at least
-$\sum_{v\in S}d(v)\ge2e(S)$ chips. So in this case $t$ is reachable from $s$. This is a lemma of Schneider
-\cite[Lemma 6.2]{Sch}, and also a special case of \cite[Theorem 14]{HKT}. For trees the bound $2e(S)-|S|=|S|-2$ in (b) also
+$\sum_{v\in S}d(v)\ge2e(S)$ chips. So in this case $t$ is reachable from every $s$ from which it is debt-reachable. If also
+$s(v)\ge d(v)$ for all $v$, this is a lemma of Schneider \cite[Lemma 6.2]{Sch}. It is also a special case of
+\cite[Theorem 14]{HKT}. For trees the bound $2e(S)-|S|=|S|-2$ in (b) also
 follows from \cite[Theorem 14]{HKT} and a theorem of Lyons and Olsen \cite[Theorem 4.1]{LO}.
 
 \section{Proof of the theorem}
